@@ -1,0 +1,5 @@
+{
+  "migrationFileLanguage": "js",
+  "migrationsTable": "pgmigrations",
+  "dir": "migrations"
+}
