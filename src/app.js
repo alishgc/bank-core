@@ -2,11 +2,18 @@ import express from "express";
 import pool from "./db.js";
 
 import authRouter from "./routes/auth.js";
+import accoutntsRouter from "./routes/accounts.js"
 import authenticate from "./middleware/authenticate.js";
+
+import cors from 'cors';
 
 const app = express();
 
+app.use(cors()); 
+
 app.use(express.json());
+
+app.use("/api/accounts", accoutntsRouter)
 
 app.get("/health", (req, res) => {
   res.json({
