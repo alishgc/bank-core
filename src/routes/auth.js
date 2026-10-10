@@ -1,0 +1,58 @@
+import express from "express";
+import argon2 from "argon2";
+import { z } from "zod";
+import pool from "../db.js";
+
+const router = express.Router();
+
+const registerSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+});
+
+router.post("/register", async (req, res) => {
+  try {
+    const result = registerSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Invalid request",
+        details: result.error.issues,
+      });
+    }
+
+    const email = result.data.email.trim().toLowerCase();
+    const password = result.data.password;
+
+    const passwordHash = await argon2.hash(password);
+
+    const query = `
+      INSERT INTO users (email, password_hash)
+      VALUES ($1, $2)
+      RETURNING id, email, created_at
+    `;
+
+    const { rows } = await pool.query(query, [
+      email,
+      passwordHash,
+    ]);
+
+    return res.status(201).json({
+      user: rows[0],
+    });
+  } catch (error) {
+
+    if(error.code === "23505"){
+      return res.status(409).json({
+        error: "Email is already registered",
+      })
+    }
+    console.error("Registration error: ", error);
+
+    return res.status(500).json({
+      error: "Something went wrong",
+    });
+  }
+});
+
+export default router;
