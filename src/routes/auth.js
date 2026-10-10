@@ -3,6 +3,9 @@ import argon2 from "argon2";
 import { toLowerCase, z } from "zod";
 import pool from "../db.js";
 
+import jwt from "jsonwebtoken";
+import { config } from "../config.js";
+
 const router = express.Router();
 
 const registerSchema = z.object({
@@ -100,8 +103,17 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    const token = jwt.sign(
+      { sub: String(user.id) },
+      config.jwtSecret,
+      { expiresIn: config.jwtExpiresIn }
+    );
+    
     return res.status(200).json({
       message: "Login successful",
+      accessToken: token,
+      tokenType: "Bearer",
+      expiresIn: config.jwtExpiresIn,
       user: {
         id: user.id,
         email: user.email,
@@ -117,8 +129,6 @@ router.post("/login", async (req, res) => {
     });
     
   }
-
-
 
 });
 
