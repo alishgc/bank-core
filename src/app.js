@@ -1,27 +1,32 @@
+
 import express from "express";
+import cors from "cors";
 import pool from "./db.js";
 
 import authRouter from "./routes/auth.js";
-import accoutntsRouter from "./routes/accounts.js"
+import accountsRouter from "./routes/accounts.js";
 import authenticate from "./middleware/authenticate.js";
-
-import cors from 'cors';
 
 const app = express();
 
-app.use(cors()); 
-
+// Middleware
+app.use(cors());
 app.use(express.json());
 
-app.use("/api/accounts", accoutntsRouter)
-
+// Health check
 app.get("/health", (req, res) => {
-  res.json({
+  res.status(200).json({
     status: "ok",
   });
 });
 
+// Authentication routes
+app.use("/api/auth", authRouter);
 
+// Account routes
+app.use("/api/accounts", accountsRouter);
+
+// Get current logged-in user
 app.get("/api/me", authenticate, async (req, res) => {
   try {
     const query = `
@@ -49,9 +54,5 @@ app.get("/api/me", authenticate, async (req, res) => {
     });
   }
 });
-
-
-
-app.use("/api/auth", authRouter);
 
 export default app;
