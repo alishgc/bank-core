@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import pool from "./db.js";
 
+import { config } from "./config.js";
 import authRouter from "./routes/auth.js";
 import accountsRouter from "./routes/accounts.js";
 import authenticate from "./middleware/authenticate.js";
@@ -10,7 +11,17 @@ import authenticate from "./middleware/authenticate.js";
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || config.corsOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
+  })
+);
 app.use(express.json());
 
 // Health check
